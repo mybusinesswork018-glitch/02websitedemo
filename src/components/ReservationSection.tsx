@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, MessageCircle, Phone, Users } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurant';
+import { Reveal } from './Reveal';
 import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -139,7 +140,7 @@ export const ReservationSection = memo(function ReservationSection() {
               </p>
             </div>
 
-            <div className="p-5 bg-[#F6F2EA] border border-[#C8B89E]/75 rounded-sm space-y-2">
+            <div className="luxury-card-light p-5 bg-[#F6F2EA] border border-[#C8B89E]/75 rounded-sm space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#977234]">
                 {t.reservation.noticeTitle}
               </p>
@@ -175,7 +176,7 @@ export const ReservationSection = memo(function ReservationSection() {
           </div>
 
           {/* Right Column: Reservation Form or Prepared Request Card */}
-          <div className="lg:col-span-7 min-w-0">
+          <Reveal delayMs={120} durationMs={820} className="lg:col-span-7 min-w-0">
             {submittedRequest ? (
               <div className="bg-[#0E241C] text-[#FAF8F3] border border-[#D4B47B]/40 p-5 sm:p-10 rounded-sm space-y-6">
                 <div className="flex items-start gap-3">
@@ -391,7 +392,7 @@ export const ReservationSection = memo(function ReservationSection() {
                 </div>
               </form>
             )}
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

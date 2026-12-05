@@ -14,15 +14,28 @@ export const BrandLogo = memo(function BrandLogo({
     <span
       className={`inline-flex items-center justify-center rounded-full overflow-hidden bg-[#FEFCFD] shrink-0 ${sizeClass} ${ringClass}`}
     >
-      <img
-        src={RESTAURANT_IMAGES.brandLogo}
-        alt={`${RESTAURANT_INFO.name} — ${RESTAURANT_INFO.brandIdentity} logo`}
-        width={438}
-        height={438}
-        loading="eager"
-        decoding="async"
-        className="w-[78%] h-[78%] object-contain select-none pointer-events-none"
-      />
+      <picture className="w-[78%] h-[78%] flex items-center justify-center">
+        <source
+          type="image/avif"
+          srcSet="/assets/optimized/image_bcc17b5d-192w.avif 192w, /assets/optimized/image_bcc17b5d-384w.avif 384w"
+          sizes="(max-width: 640px) 64px, 96px"
+        />
+        <source
+          type="image/webp"
+          srcSet="/assets/optimized/image_bcc17b5d-192w.webp 192w, /assets/optimized/image_bcc17b5d-384w.webp 384w"
+          sizes="(max-width: 640px) 64px, 96px"
+        />
+        <img
+          src={RESTAURANT_IMAGES.brandLogo}
+          alt={`${RESTAURANT_INFO.name} — ${RESTAURANT_INFO.brandIdentity} logo`}
+          width={438}
+          height={438}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          className="w-full h-full object-contain select-none pointer-events-none"
+        />
+      </picture>
     </span>
   );
 });

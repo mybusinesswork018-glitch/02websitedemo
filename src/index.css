@@ -103,23 +103,46 @@
   transform-style: preserve-3d;
 }
 
-/* Skip off-screen layout and paint until approached */
+/* Isolate section layout & style cleanly without shifting scrollHeight mid-scroll */
 .perf-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 760px;
+  contain: layout style;
 }
 
-/* Lightweight GPU-only IntersectionObserver scroll reveal */
+/* Lightweight GPU-only IntersectionObserver scroll reveal (18px rise, 0.78s ease-out) */
 .reveal-up {
   opacity: 0;
   transform: translate3d(0, 18px, 0);
-  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-property: opacity, transform;
+  transition-duration: var(--reveal-duration, 780ms);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
 }
 
 .reveal-up.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* Above-the-fold smooth entrance animation */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-reveal {
+  animation-name: heroFadeUp;
+  animation-duration: var(--reveal-duration, 780ms);
+  animation-delay: var(--reveal-delay, 0ms);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
 }
 
 /* GPU-composited gentle scroll indicator */
@@ -198,22 +221,96 @@
   animation-play-state: paused;
 }
 
+/* Premium Card Hover Lift (-8px) & Soft Ambient Glow */
+.luxury-card-light,
+.luxury-card-dark {
+  transition-property: transform, box-shadow, border-color, background-color;
+  transition-duration: 360ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.luxury-card-light {
+  box-shadow: 0 4px 16px -6px rgba(14, 36, 28, 0.08);
+}
+
+.luxury-card-dark {
+  box-shadow: 0 8px 24px -10px rgba(4, 12, 9, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .luxury-card-light:hover {
+    will-change: transform;
+    transform: translate3d(0, -8px, 0);
+    border-color: rgba(184, 145, 77, 0.78);
+    background-color: #FAF8F3;
+    box-shadow:
+      0 18px 38px -12px rgba(14, 36, 28, 0.16),
+      0 0 26px -6px rgba(212, 180, 123, 0.28);
+  }
+
+  .luxury-card-dark:hover {
+    will-change: transform;
+    transform: translate3d(0, -8px, 0);
+    border-color: rgba(212, 180, 123, 0.62);
+    box-shadow:
+      0 20px 44px -12px rgba(4, 12, 9, 0.78),
+      0 0 30px -6px rgba(212, 180, 123, 0.2);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .luxury-card-light {
+    box-shadow:
+      0 10px 24px -10px rgba(14, 36, 28, 0.12),
+      0 0 18px -8px rgba(212, 180, 123, 0.18);
+  }
+
+  .luxury-card-dark {
+    box-shadow:
+      0 12px 28px -10px rgba(4, 12, 9, 0.65),
+      0 0 22px -8px rgba(212, 180, 123, 0.14);
+  }
+
+  .luxury-card-light:active,
+  .luxury-card-dark:active {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(212, 180, 123, 0.65);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .reveal-up {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .reveal-up,
+  .reveal-up.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
   }
 
+  .animate-hero-reveal,
   .animate-float-down,
   .animate-float-image,
   .animate-whatsapp-pulse {
     animation: none !important;
+    opacity: 1 !important;
     transform: none !important;
     will-change: auto;
+  }
+
+  .luxury-card-light,
+  .luxury-card-dark {
+    transition: box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
+    will-change: auto;
+  }
+
+  .luxury-card-light:hover,
+  .luxury-card-dark:hover,
+  .luxury-card-light:active,
+  .luxury-card-dark:active {
+    transform: none !important;
   }
 }

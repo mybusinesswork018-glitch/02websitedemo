@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, ExternalLink, Star } from 'lucide-react';
 import { RESTAURANT_IMAGES, RESTAURANT_INFO } from '../data/restaurant';
 import { BrandLogo } from './BrandLogo';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -38,7 +39,7 @@ export const Hero = memo(function Hero() {
   }, []);
 
   useEffect(() => {
-    const tmr = window.setTimeout(() => setSecondSlideMounted(true), 1200);
+    const tmr = window.setTimeout(() => setSecondSlideMounted(true), 2600);
     return () => window.clearTimeout(tmr);
   }, []);
 
@@ -86,7 +87,7 @@ export const Hero = memo(function Hero() {
       className="relative bg-[#081712] text-[#FAF8F3] overflow-hidden"
     >
       {/* Full-viewport cinematic hero frame */}
-      <div className="relative min-h-[86svh] sm:min-h-[90svh] lg:min-h-[94svh] flex items-center pt-20 pb-20 sm:pb-16">
+      <div className="relative min-h-[86svh] sm:min-h-[90svh] lg:min-h-[94svh] flex items-center pt-24 sm:pt-28 pb-20 sm:pb-16">
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div
             style={
@@ -127,6 +128,7 @@ export const Hero = memo(function Hero() {
                   alt={HERO_SLIDES[1].alt}
                   loading="lazy"
                   decoding="async"
+                  fetchPriority="low"
                   sizes="100vw"
                   className="w-full h-full object-cover object-center"
                   fallbackTitle={RESTAURANT_INFO.name}
@@ -148,27 +150,50 @@ export const Hero = memo(function Hero() {
         {/* Hero Foreground Content */}
         <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
           <div className="lg:col-span-8 min-w-0 space-y-5 sm:space-y-6">
-            <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 text-[11px] sm:text-sm tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#E5CFA2]">
+            <div
+              style={{ '--reveal-delay': '0ms', '--reveal-duration': '720ms' } as React.CSSProperties}
+              className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 text-[11px] sm:text-sm tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#E5CFA2] animate-hero-reveal"
+            >
               <span>{RESTAURANT_INFO.brandIdentity}</span>
               <span aria-hidden="true">·</span>
               <span>{RESTAURANT_INFO.name}</span>
             </div>
 
             <h1
-              className="font-display font-semibold tracking-tight text-[#FAF8F3] leading-[1.08] max-w-3xl break-words"
-              style={{
-                fontSize: 'clamp(2.05rem, 5.2vw, 4.6rem)',
-                textWrap: 'balance',
-              }}
+              className="font-display font-semibold tracking-tight text-[#FAF8F3] leading-[1.08] max-w-3xl break-words animate-hero-reveal"
+              style={
+                {
+                  fontSize: 'clamp(2.05rem, 5.2vw, 4.6rem)',
+                  textWrap: 'balance',
+                  '--reveal-delay': '90ms',
+                  '--reveal-duration': '780ms',
+                } as React.CSSProperties
+              }
             >
               {t.hero.headline}
             </h1>
 
-            <p className="text-sm sm:text-lg text-[#ECE4D6]/90 max-w-xl leading-relaxed">
+            <p
+              style={
+                {
+                  '--reveal-delay': '170ms',
+                  '--reveal-duration': '780ms',
+                } as React.CSSProperties
+              }
+              className="text-sm sm:text-lg text-[#ECE4D6]/90 max-w-xl leading-relaxed animate-hero-reveal"
+            >
               {t.hero.subheading}
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div
+              style={
+                {
+                  '--reveal-delay': '250ms',
+                  '--reveal-duration': '780ms',
+                } as React.CSSProperties
+              }
+              className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4 animate-hero-reveal"
+            >
               <a
                 href="#menu"
                 className="inline-flex items-center justify-center gap-2.5 px-5 sm:px-7 py-3.5 text-xs sm:text-sm font-semibold tracking-wider uppercase bg-[#D4B47B] text-[#0E241C] hover:bg-[#E5CFA2] transition-colors duration-200 rounded-sm whitespace-normal sm:whitespace-nowrap text-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF8F3]"
@@ -187,7 +212,15 @@ export const Hero = memo(function Hero() {
           </div>
 
           {/* Direct DOM rAF-throttled 3D Perspective Floating Card (Desktop) */}
-          <div className="hidden lg:flex lg:col-span-4 justify-end perspective-1200">
+          <div
+            style={
+              {
+                '--reveal-delay': '180ms',
+                '--reveal-duration': '840ms',
+              } as React.CSSProperties
+            }
+            className="hidden lg:flex lg:col-span-4 justify-end perspective-1200 animate-hero-reveal"
+          >
             <div
               style={
                 {
@@ -291,7 +324,7 @@ export const Hero = memo(function Hero() {
       {/* Full-width Verified Facts Strip Below Hero Split */}
       <div className="border-t border-[#D4B47B]/20 bg-[#0E241C]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8 text-sm">
-          <div className="flex flex-col">
+          <Reveal delayMs={0} durationMs={700} className="flex flex-col">
             <span className="text-xs uppercase tracking-[0.14em] text-[#D4B47B]">
               {t.hero.googleRatingLabel}
             </span>
@@ -310,24 +343,24 @@ export const Hero = memo(function Hero() {
                 <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
               </span>
             </a>
-          </div>
-          <div className="flex flex-col">
+          </Reveal>
+          <Reveal delayMs={80} durationMs={700} className="flex flex-col">
             <span className="text-xs uppercase tracking-[0.14em] text-[#D4B47B]">
               {t.hero.diningRangeLabel}
             </span>
             <span className="mt-1 font-medium text-[#FAF8F3] tabular-nums">
               {t.hero.priceRangeValue}
             </span>
-          </div>
-          <div className="flex flex-col">
+          </Reveal>
+          <Reveal delayMs={160} durationMs={700} className="flex flex-col">
             <span className="text-xs uppercase tracking-[0.14em] text-[#D4B47B]">
               {t.hero.openingHoursLabel}
             </span>
             <span className="mt-1 font-medium text-[#FAF8F3] tabular-nums">
               {t.hero.hoursValue}
             </span>
-          </div>
-          <div className="flex flex-col">
+          </Reveal>
+          <Reveal delayMs={240} durationMs={700} className="flex flex-col">
             <span className="text-xs uppercase tracking-[0.14em] text-[#D4B47B]">
               {t.hero.reservationsDeskLabel}
             </span>
@@ -337,7 +370,7 @@ export const Hero = memo(function Hero() {
             >
               {RESTAURANT_INFO.phoneDisplay}
             </a>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

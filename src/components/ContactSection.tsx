@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Clock, ExternalLink, Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurant';
+import { Reveal } from './Reveal';
 import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -22,24 +23,27 @@ export const ContactSection = memo(function ContactSection() {
       className="perf-section py-16 sm:py-24 lg:py-28 bg-[#F6F2EA] text-[#181A18]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-        <div className="space-y-3 max-w-2xl">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#977234]">
-            {t.contact.eyebrow}
-          </p>
-          <h2
-            className="font-display font-semibold text-[#0E241C] leading-[1.12]"
-            style={{
-              fontSize: 'clamp(1.9rem, 3.6vw, 3.2rem)',
-              textWrap: 'balance',
-            }}
-          >
-            {RESTAURANT_INFO.name}
-          </h2>
-        </div>
+        <Reveal durationMs={760}>
+          <div className="space-y-3 max-w-2xl">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#977234]">
+              {t.contact.eyebrow}
+            </p>
+            <h2
+              className="font-display font-semibold text-[#0E241C] leading-[1.12]"
+              style={{
+                fontSize: 'clamp(1.9rem, 3.6vw, 3.2rem)',
+                textWrap: 'balance',
+              }}
+            >
+              {RESTAURANT_INFO.name}
+            </h2>
+          </div>
+        </Reveal>
 
         <div className="grid lg:grid-cols-12 gap-8 items-stretch">
           {/* Verified Location & Contact Card */}
-          <div className="lg:col-span-5 min-w-0 bg-[#FAF8F3] border border-[#C8B89E] p-5 sm:p-9 rounded-sm flex flex-col justify-between space-y-8">
+          <Reveal durationMs={780} className="lg:col-span-5 min-w-0 flex">
+            <div className="luxury-card-light w-full bg-[#FAF8F3] border border-[#C8B89E] p-5 sm:p-9 rounded-sm flex flex-col justify-between space-y-8">
             <div className="space-y-6">
               <div className="flex items-start gap-3.5">
                 <MapPin className="w-5 h-5 text-[#977234] shrink-0 mt-0.5" aria-hidden="true" />
@@ -120,13 +124,15 @@ export const ContactSection = memo(function ContactSection() {
                 <span>{t.contact.instagram}</span>
               </a>
             </div>
-          </div>
+            </div>
+          </Reveal>
 
           {/* Interactive Google Map Container */}
-          <div
-            ref={mapContainerRef}
-            className="lg:col-span-7 min-w-0 flex flex-col bg-[#0E241C] border border-[#C8B89E] rounded-sm overflow-hidden min-h-[320px] sm:min-h-[380px]"
-          >
+          <Reveal delayMs={120} durationMs={820} className="lg:col-span-7 min-w-0 flex">
+            <div
+              ref={mapContainerRef}
+              className="w-full flex flex-col bg-[#0E241C] border border-[#C8B89E] rounded-sm overflow-hidden min-h-[320px] sm:min-h-[380px]"
+            >
             <div className="px-4 sm:px-5 py-3.5 bg-[#0E241C] text-[#FAF8F3] flex items-center justify-between gap-4 border-b border-[#D4B47B]/20">
               <div className="flex items-center gap-2 text-xs text-[#E5CFA2] min-w-0">
                 <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -163,7 +169,8 @@ export const ContactSection = memo(function ContactSection() {
                 </div>
               )}
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

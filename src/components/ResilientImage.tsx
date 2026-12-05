@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Utensils } from 'lucide-react';
 
 interface OptimizedImageMeta {
@@ -54,11 +54,20 @@ export const ResilientImage = memo(function ResilientImage({
   className = '',
   loading = 'lazy',
   decoding = 'async',
-  fetchPriority = 'auto',
+  fetchPriority,
   sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
   fallbackTitle,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [loaded, setLoaded] = useState(() => loading === 'eager');
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [src]);
 
   if (hasError || !src) {
     return (
@@ -78,6 +87,9 @@ export const ResilientImage = memo(function ResilientImage({
     );
   }
 
+  const effectiveFetchPriority = fetchPriority ?? (loading === 'lazy' ? 'low' : 'auto');
+  const revealClass = loaded ? 'opacity-100' : 'opacity-0';
+  const combinedClass = `${className} transition-opacity duration-300 ease-out motion-reduce:transition-none ${revealClass}`;
   const optimized = getOptimizedSources(src);
 
   if (optimized) {
@@ -86,16 +98,18 @@ export const ResilientImage = memo(function ResilientImage({
         <source type="image/avif" srcSet={optimized.avifSrcSet} sizes={sizes} />
         <source type="image/webp" srcSet={optimized.webpSrcSet} sizes={sizes} />
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           width={optimized.width}
           height={optimized.height}
           loading={loading}
           decoding={decoding}
-          fetchPriority={fetchPriority}
+          fetchPriority={effectiveFetchPriority}
           referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
           onError={() => setHasError(true)}
-          className={className}
+          className={combinedClass}
         />
       </picture>
     );
@@ -103,14 +117,16 @@ export const ResilientImage = memo(function ResilientImage({
 
   return (
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
       loading={loading}
       decoding={decoding}
-      fetchPriority={fetchPriority}
+      fetchPriority={effectiveFetchPriority}
       referrerPolicy="no-referrer"
+      onLoad={() => setLoaded(true)}
       onError={() => setHasError(true)}
-      className={className}
+      className={combinedClass}
     />
   );
 });

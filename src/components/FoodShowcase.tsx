@@ -2,6 +2,7 @@ import { memo, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { RESTAURANT_IMAGES, RESTAURANT_INFO } from '../data/restaurant';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -13,6 +14,7 @@ interface ShowcaseCardProps {
   description: string;
   floatDuration: string;
   floatDelay: string;
+  revealDelayMs: number;
   isPaused: boolean;
 }
 
@@ -24,6 +26,7 @@ const ShowcasePortraitCard = memo(function ShowcasePortraitCard({
   description,
   floatDuration,
   floatDelay,
+  revealDelayMs,
   isPaused,
 }: ShowcaseCardProps) {
   const articleRef = useRef<HTMLElement>(null);
@@ -55,50 +58,54 @@ const ShowcasePortraitCard = memo(function ShowcasePortraitCard({
   };
 
   return (
-    <div
-      style={
-        {
-          '--float-duration': floatDuration,
-          '--float-delay': floatDelay,
-        } as React.CSSProperties
-      }
-      className={`perspective-1200 animate-float-image ${isPaused ? 'is-paused' : ''}`}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-    >
-      <article
-        ref={articleRef}
-        className="preserve-3d group bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden flex flex-col h-full transition-transform duration-200 ease-out"
+    <Reveal delayMs={revealDelayMs} durationMs={780} className="h-full">
+      <div
+        style={
+          {
+            '--float-duration': floatDuration,
+            '--float-delay': floatDelay,
+          } as React.CSSProperties
+        }
+        className={`h-full perspective-1200 animate-float-image ${isPaused ? 'is-paused' : ''}`}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
       >
-        <div className="relative aspect-[3/4] overflow-hidden bg-[#081712]">
-          <ResilientImage
-            src={image}
-            alt={alt}
-            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 24vw"
-            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-            fallbackTitle={title}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#081712]/85 via-transparent to-transparent pointer-events-none"
-          />
-          <span className="absolute bottom-3 left-4 text-[11px] tracking-[0.15em] uppercase text-[#E5CFA2]">
-            {kicker}
-          </span>
-        </div>
+        <div className="luxury-card-dark h-full bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden">
+          <article
+            ref={articleRef}
+            className="preserve-3d group flex flex-col h-full transition-transform duration-200 ease-out"
+          >
+            <div className="relative aspect-[3/4] overflow-hidden bg-[#081712]">
+              <ResilientImage
+                src={image}
+                alt={alt}
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 24vw"
+                className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                fallbackTitle={title}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#081712]/85 via-transparent to-transparent pointer-events-none"
+              />
+              <span className="absolute bottom-3 left-4 text-[11px] tracking-[0.15em] uppercase text-[#E5CFA2]">
+                {kicker}
+              </span>
+            </div>
 
-        <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col justify-between">
-          <div className="space-y-2">
-            <h3 className="font-display text-2xl font-medium text-[#FAF8F3] leading-snug">
-              {title}
-            </h3>
-            <p className="text-xs sm:text-sm text-[#ECE4D6]/85 leading-relaxed">
-              {description}
-            </p>
-          </div>
+            <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col justify-between">
+              <div className="space-y-2">
+                <h3 className="font-display text-2xl font-medium text-[#FAF8F3] leading-snug">
+                  {title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#ECE4D6]/85 leading-relaxed">
+                  {description}
+                </p>
+              </div>
+            </div>
+          </article>
         </div>
-      </article>
-    </div>
+      </div>
+    </Reveal>
   );
 });
 
@@ -191,6 +198,7 @@ export const FoodShowcase = memo(function FoodShowcase() {
                 kicker={copy.kicker}
                 title={copy.title}
                 description={copy.description}
+                revealDelayMs={(idx % 4) * 90}
                 isPaused={!sectionActive}
               />
             );
@@ -198,33 +206,35 @@ export const FoodShowcase = memo(function FoodShowcase() {
         </div>
 
         {/* Wide Overhead Panorama Feature Strip */}
-        <div className="grid lg:grid-cols-12 gap-0 lg:gap-6 items-center bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden">
-          <div className="lg:col-span-7 min-w-0 relative aspect-[16/9] sm:aspect-[16/7] overflow-hidden bg-[#081712]">
-            <ResilientImage
-              src={RESTAURANT_IMAGES.overheadCurrySpread}
-              alt="Overhead spread of spiced Indian curries, rice bowls, and stuffed wraps"
-              sizes="(max-width: 1024px) 95vw, 55vw"
-              className="w-full h-full object-cover object-left scale-[1.08]"
-              fallbackTitle={t.showcase.bannerTitle}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#153328]/70 pointer-events-none"
-            />
-          </div>
+        <Reveal durationMs={820}>
+          <div className="luxury-card-dark grid lg:grid-cols-12 gap-0 lg:gap-6 items-center bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden">
+            <div className="lg:col-span-7 min-w-0 relative aspect-[16/9] sm:aspect-[16/7] overflow-hidden bg-[#081712]">
+              <ResilientImage
+                src={RESTAURANT_IMAGES.overheadCurrySpread}
+                alt="Overhead spread of spiced Indian curries, rice bowls, and stuffed wraps"
+                sizes="(max-width: 1024px) 95vw, 55vw"
+                className="w-full h-full object-cover object-left scale-[1.08]"
+                fallbackTitle={t.showcase.bannerTitle}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#153328]/70 pointer-events-none"
+              />
+            </div>
 
-          <div className="lg:col-span-5 min-w-0 p-5 sm:p-8 space-y-3">
-            <span className="text-xs uppercase tracking-[0.18em] text-[#D4B47B] block tabular-nums">
-              {t.showcase.bannerHours}
-            </span>
-            <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF8F3]">
-              {t.showcase.bannerTitle}
-            </h3>
-            <p className="text-sm text-[#ECE4D6]/85 leading-relaxed">
-              {t.showcase.bannerDescription}
-            </p>
+            <div className="lg:col-span-5 min-w-0 p-5 sm:p-8 space-y-3">
+              <span className="text-xs uppercase tracking-[0.18em] text-[#D4B47B] block tabular-nums">
+                {t.showcase.bannerHours}
+              </span>
+              <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF8F3]">
+                {t.showcase.bannerTitle}
+              </h3>
+              <p className="text-sm text-[#ECE4D6]/85 leading-relaxed">
+                {t.showcase.bannerDescription}
+              </p>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

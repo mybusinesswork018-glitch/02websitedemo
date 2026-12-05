@@ -51,7 +51,7 @@ export const ScrollProgressBar = memo(function ScrollProgressBar() {
       <div
         ref={barRef}
         style={{ transform: 'scale3d(0, 1, 1)' }}
-        className="h-full w-full origin-left bg-gradient-to-r from-[#977234] via-[#D4B47B] to-[#E5CFA2] shadow-[0_0_8px_rgba(212,180,123,0.55)] will-change-transform transition-transform duration-150 ease-out motion-reduce:transition-none"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#977234] via-[#D4B47B] to-[#E5CFA2] shadow-[0_0_8px_rgba(212,180,123,0.55)] will-change-transform"
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { ExternalLink, Star } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurant';
+import { Reveal } from './Reveal';
 import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -29,10 +30,9 @@ export const ReviewsSection = memo(function ReviewsSection() {
           {/* Primary Google Rating Card */}
           <div
             ref={ref}
-            className={`lg:col-span-5 min-w-0 bg-[#153328] border border-[#D4B47B]/35 p-6 sm:p-10 rounded-sm space-y-6 reveal-up ${
-              isInView ? 'is-visible' : ''
-            }`}
+            className={`lg:col-span-5 min-w-0 reveal-up ${isInView ? 'is-visible' : ''}`}
           >
+            <div className="luxury-card-dark bg-[#153328] border border-[#D4B47B]/35 p-6 sm:p-10 rounded-sm space-y-6">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#D4B47B]">
               {t.reviews.eyebrow}
             </p>
@@ -86,42 +86,49 @@ export const ReviewsSection = memo(function ReviewsSection() {
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
+            </div>
           </div>
 
           {/* Verified Profile Highlight Cards */}
           <div className="lg:col-span-7 min-w-0 space-y-6">
-            <div className="space-y-3">
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#D4B47B]">
-                {t.reviews.standingEyebrow}
-              </p>
-              <h2
-                className="font-display font-semibold text-[#FAF8F3] leading-[1.14]"
-                style={{
-                  fontSize: 'clamp(1.9rem, 3.4vw, 2.85rem)',
-                  textWrap: 'balance',
-                }}
-              >
-                {t.reviews.standingHeadline}
-              </h2>
-            </div>
+            <Reveal durationMs={760}>
+              <div className="space-y-3">
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#D4B47B]">
+                  {t.reviews.standingEyebrow}
+                </p>
+                <h2
+                  className="font-display font-semibold text-[#FAF8F3] leading-[1.14]"
+                  style={{
+                    fontSize: 'clamp(1.9rem, 3.4vw, 2.85rem)',
+                    textWrap: 'balance',
+                  }}
+                >
+                  {t.reviews.standingHeadline}
+                </h2>
+              </div>
+            </Reveal>
 
             <div className="grid sm:grid-cols-3 gap-5">
-              {t.reviews.facts.map((fact) => (
-                <div
+              {t.reviews.facts.map((fact, idx) => (
+                <Reveal
                   key={fact.index}
-                  className="bg-[#081712]/55 border border-[#D4B47B]/20 p-5 sm:p-6 rounded-sm space-y-2.5 min-w-0"
+                  delayMs={90 + idx * 85}
+                  durationMs={740}
+                  className="h-full"
                 >
-                  <span className="font-display text-xl text-[#D4B47B] tabular-nums block">
-                    {fact.index}
-                  </span>
-                  <p className="text-xs uppercase tracking-[0.14em] text-[#DFD5C5]/75">
-                    {fact.label}
-                  </p>
-                  <p className="font-display text-2xl font-semibold text-[#FAF8F3] tabular-nums">
-                    {fact.value}
-                  </p>
-                  <p className="text-xs text-[#DFD5C5]/80 leading-relaxed">{fact.detail}</p>
-                </div>
+                  <div className="luxury-card-dark h-full bg-[#081712]/55 border border-[#D4B47B]/20 p-5 sm:p-6 rounded-sm space-y-2.5 min-w-0">
+                    <span className="font-display text-xl text-[#D4B47B] tabular-nums block">
+                      {fact.index}
+                    </span>
+                    <p className="text-xs uppercase tracking-[0.14em] text-[#DFD5C5]/75">
+                      {fact.label}
+                    </p>
+                    <p className="font-display text-2xl font-semibold text-[#FAF8F3] tabular-nums">
+                      {fact.value}
+                    </p>
+                    <p className="text-xs text-[#DFD5C5]/80 leading-relaxed">{fact.detail}</p>
+                  </div>
+                </Reveal>
               ))}
             </div>
           </div>

@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { GALLERY_ITEMS, GalleryItem, RESTAURANT_INFO } from '../data/restaurant';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -22,45 +23,55 @@ const GalleryCard = memo(function GalleryCard({
   index,
   onSelect,
 }: GalleryCardProps) {
-  const { ref, isInView } = useInView<HTMLButtonElement>({ threshold: 0.08 });
+  const { ref, isInView } = useInView<HTMLDivElement>({ threshold: 0.08 });
 
   return (
-    <button
+    <div
       ref={ref}
-      type="button"
-      onClick={() => onSelect(index)}
-      className={`break-inside-avoid w-full group relative overflow-hidden rounded-sm border border-[#C8B89E]/75 bg-[#0E241C] text-left block reveal-up focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D] ${
-        isInView ? 'is-visible' : ''
-      } ${item.aspectClass}`}
+      style={
+        {
+          '--reveal-delay': `${(index % 3) * 80}ms`,
+          '--reveal-duration': '780ms',
+        } as React.CSSProperties
+      }
+      className={`break-inside-avoid w-full reveal-up ${isInView ? 'is-visible' : ''} ${
+        item.aspectClass
+      }`}
     >
-      <ResilientImage
-        src={item.src}
-        alt={item.alt}
-        sizes="(max-width: 640px) 94vw, (max-width: 1024px) 47vw, 31vw"
-        className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${
-          item.imgClass || 'object-center'
-        }`}
-        fallbackTitle={displayTitle}
-      />
+      <button
+        type="button"
+        onClick={() => onSelect(index)}
+        className="luxury-card-dark w-full h-full group relative overflow-hidden rounded-sm border border-[#C8B89E]/75 bg-[#0E241C] text-left block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D]"
+      >
+        <ResilientImage
+          src={item.src}
+          alt={item.alt}
+          sizes="(max-width: 640px) 94vw, (max-width: 1024px) 47vw, 31vw"
+          className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${
+            item.imgClass || 'object-center'
+          }`}
+          fallbackTitle={displayTitle}
+        />
 
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#081712]/85 via-[#081712]/15 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300 pointer-events-none"
-      />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#081712]/85 via-[#081712]/15 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300 pointer-events-none"
+        />
 
-      <div className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#0E241C]/80 border border-[#D4B47B]/40 flex items-center justify-center text-[#E5CFA2] opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-        <Maximize2 className="w-4 h-4" aria-hidden="true" />
-      </div>
+        <div className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#0E241C]/80 border border-[#D4B47B]/40 flex items-center justify-center text-[#E5CFA2] opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          <Maximize2 className="w-4 h-4" aria-hidden="true" />
+        </div>
 
-      <div className="absolute bottom-4 left-4 right-4 text-[#FAF8F3] space-y-1 pointer-events-none">
-        <span className="text-[11px] uppercase tracking-[0.16em] text-[#E5CFA2] block">
-          {displayCategory}
-        </span>
-        <h3 className="font-display text-xl sm:text-2xl font-medium leading-tight">
-          {displayTitle}
-        </h3>
-      </div>
-    </button>
+        <div className="absolute bottom-4 left-4 right-4 text-[#FAF8F3] space-y-1 pointer-events-none">
+          <span className="text-[11px] uppercase tracking-[0.16em] text-[#E5CFA2] block">
+            {displayCategory}
+          </span>
+          <h3 className="font-display text-xl sm:text-2xl font-medium leading-tight">
+            {displayTitle}
+          </h3>
+        </div>
+      </button>
+    </div>
   );
 });
 
@@ -123,55 +134,59 @@ export const GallerySection = memo(function GallerySection() {
   return (
     <section id="gallery" className="perf-section py-16 sm:py-24 lg:py-28 bg-[#F6F2EA] text-[#181A18]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#DFD5C5] pb-8">
-          <div className="space-y-3 max-w-2xl min-w-0">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#977234]">
-              {t.gallery.eyebrow}
-            </p>
-            <h2
-              className="font-display font-semibold text-[#0E241C] leading-[1.12]"
-              style={{
-                fontSize: 'clamp(1.9rem, 3.6vw, 3.2rem)',
-                textWrap: 'balance',
-              }}
-            >
-              {t.gallery.headline}
-            </h2>
-          </div>
+        <Reveal durationMs={760}>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#DFD5C5] pb-8">
+            <div className="space-y-3 max-w-2xl min-w-0">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#977234]">
+                {t.gallery.eyebrow}
+              </p>
+              <h2
+                className="font-display font-semibold text-[#0E241C] leading-[1.12]"
+                style={{
+                  fontSize: 'clamp(1.9rem, 3.6vw, 3.2rem)',
+                  textWrap: 'balance',
+                }}
+              >
+                {t.gallery.headline}
+              </h2>
+            </div>
 
-          <p className="text-xs sm:text-sm text-[#595E59] max-w-md leading-relaxed">
-            {t.gallery.subtitleBefore}
-            <strong className="font-medium text-[#0E241C]">{RESTAURANT_INFO.name}</strong>
-            {t.gallery.subtitleAfter}
-          </p>
-        </div>
+            <p className="text-xs sm:text-sm text-[#595E59] max-w-md leading-relaxed">
+              {t.gallery.subtitleBefore}
+              <strong className="font-medium text-[#0E241C]">{RESTAURANT_INFO.name}</strong>
+              {t.gallery.subtitleAfter}
+            </p>
+          </div>
+        </Reveal>
 
         {/* Category Filter Bar */}
-        <div
-          role="tablist"
-          aria-label={t.gallery.eyebrow}
-          className="flex items-center gap-2 overflow-x-auto max-w-full min-w-0 pb-1"
-        >
-          {filterOptions.map((opt) => (
-            <button
-              key={opt.key}
-              type="button"
-              role="tab"
-              aria-selected={filter === opt.key}
-              onClick={() => {
-                setFilter(opt.key);
-                setSelectedIdx(null);
-              }}
-              className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D] ${
-                filter === opt.key
-                  ? 'bg-[#0E241C] text-[#FAF8F3]'
-                  : 'bg-[#FAF8F3] text-[#595E59] hover:text-[#0E241C] border border-[#DFD5C5]'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        <Reveal delayMs={80} durationMs={720}>
+          <div
+            role="tablist"
+            aria-label={t.gallery.eyebrow}
+            className="flex items-center gap-2 overflow-x-auto max-w-full min-w-0 pb-1"
+          >
+            {filterOptions.map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === opt.key}
+                onClick={() => {
+                  setFilter(opt.key);
+                  setSelectedIdx(null);
+                }}
+                className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D] ${
+                  filter === opt.key
+                    ? 'bg-[#0E241C] text-[#FAF8F3]'
+                    : 'bg-[#FAF8F3] text-[#595E59] hover:text-[#0E241C] border border-[#DFD5C5]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </Reveal>
 
         {/* True-Proportion Multi-Column Masonry Grid */}
         <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">

@@ -16,6 +16,8 @@ import {
 } from '../data/menu';
 import { RESTAURANT_INFO } from '../data/restaurant';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
+import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
 const STORAGE_KEY = 'tgm_gandhinagar_custom_menu_v2';
@@ -25,6 +27,7 @@ interface MenuItemCardProps {
   categoryLabel: string;
   entryPrefix: string;
   menuSlotBadge: string;
+  index: number;
 }
 
 const MenuItemCard = memo(function MenuItemCard({
@@ -32,54 +35,68 @@ const MenuItemCard = memo(function MenuItemCard({
   categoryLabel,
   entryPrefix,
   menuSlotBadge,
+  index,
 }: MenuItemCardProps) {
+  const { ref, isInView } = useInView<HTMLDivElement>();
+
   return (
-    <article className="group bg-[#F6F2EA] border border-[#DFD5C5] hover:border-[#B8914D]/70 rounded-sm overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 flex flex-col sm:flex-row">
-      <div className="sm:w-44 shrink-0 aspect-[5/6] sm:aspect-[4/5] bg-[#0E241C] overflow-hidden relative">
-        {item.image ? (
-          <ResilientImage
-            src={item.image}
-            alt={`Dish presentation from The Grand Murlidhar for ${item.name}`}
-            sizes="(max-width: 640px) 92vw, 180px"
-            className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-            fallbackTitle={item.name}
-          />
-        ) : (
-          <div className="w-full h-full min-h-[160px] flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#0E241C] to-[#1F4738] text-[#E5CFA2]">
-            <UtensilsCrossed className="w-5 h-5 mb-2 opacity-80" aria-hidden="true" />
-            <span className="font-display text-2xl tabular-nums">{item.itemCode}</span>
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[#DFD5C5]/75 mt-0.5 text-center">
-              {menuSlotBadge}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#977234]">
-            <span className="font-medium tracking-wide truncate">{categoryLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums text-[#8D7C64] whitespace-nowrap">
-              {entryPrefix} {item.itemCode}
-            </span>
-          </div>
-
-          <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#0E241C] leading-snug">
-            {item.name}
-          </h3>
-
-          <p className="text-sm text-[#595E59] leading-relaxed">{item.description}</p>
+    <div
+      ref={ref}
+      style={
+        {
+          '--reveal-delay': `${(index % 2) * 80}ms`,
+          '--reveal-duration': '740ms',
+        } as React.CSSProperties
+      }
+      className={`h-full reveal-up ${isInView ? 'is-visible' : ''}`}
+    >
+      <article className="luxury-card-light group h-full bg-[#F6F2EA] border border-[#DFD5C5] rounded-sm overflow-hidden flex flex-col sm:flex-row">
+        <div className="sm:w-44 shrink-0 aspect-[5/6] sm:aspect-[4/5] bg-[#0E241C] overflow-hidden relative">
+          {item.image ? (
+            <ResilientImage
+              src={item.image}
+              alt={`Dish presentation from The Grand Murlidhar for ${item.name}`}
+              sizes="(max-width: 640px) 92vw, 180px"
+              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              fallbackTitle={item.name}
+            />
+          ) : (
+            <div className="w-full h-full min-h-[160px] flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#0E241C] to-[#1F4738] text-[#E5CFA2]">
+              <UtensilsCrossed className="w-5 h-5 mb-2 opacity-80" aria-hidden="true" />
+              <span className="font-display text-2xl tabular-nums">{item.itemCode}</span>
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#DFD5C5]/75 mt-0.5 text-center">
+                {menuSlotBadge}
+              </span>
+            </div>
+          )}
         </div>
 
-        <div className="pt-3 border-t border-[#DFD5C5] flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-          <span className="text-xs text-[#8D7C64]">{item.note}</span>
-          <span className="font-display text-xl font-semibold text-[#0E241C] tabular-nums whitespace-nowrap">
-            {item.price}
-          </span>
+        <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#977234]">
+              <span className="font-medium tracking-wide truncate">{categoryLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums text-[#8D7C64] whitespace-nowrap">
+                {entryPrefix} {item.itemCode}
+              </span>
+            </div>
+
+            <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#0E241C] leading-snug">
+              {item.name}
+            </h3>
+
+            <p className="text-sm text-[#595E59] leading-relaxed">{item.description}</p>
+          </div>
+
+          <div className="pt-3 border-t border-[#DFD5C5] flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+            <span className="text-xs text-[#8D7C64]">{item.note}</span>
+            <span className="font-display text-xl font-semibold text-[#0E241C] tabular-nums whitespace-nowrap">
+              {item.price}
+            </span>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </div>
   );
 });
 
@@ -207,73 +224,78 @@ export const MenuSection = memo(function MenuSection() {
     <section id="menu" className="perf-section py-16 sm:py-24 lg:py-28 bg-[#FAF8F3] text-[#181A18]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         {/* Header Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#DFD5C5] pb-8">
-          <div className="space-y-3 max-w-2xl min-w-0">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#977234]">
-              {t.menu.eyebrow}
-            </p>
-            <h2
-              className="font-display font-semibold text-[#0E241C] leading-[1.12]"
-              style={{
-                fontSize: 'clamp(1.9rem, 3.6vw, 3.2rem)',
-                textWrap: 'balance',
-              }}
-            >
-              {t.menu.headline}
-            </h2>
-            <p className="text-sm sm:text-base text-[#595E59] leading-relaxed">
-              {t.menu.subtitleBefore}
-              <span className="font-medium text-[#0E241C]">{RESTAURANT_INFO.name}</span>
-              {t.menu.subtitleMiddle}
-              <span className="font-semibold text-[#0E241C] tabular-nums">
-                {t.hero.priceRangeValue}
-              </span>
-              .
-            </p>
-          </div>
+        <Reveal durationMs={760}>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#DFD5C5] pb-8">
+            <div className="space-y-3 max-w-2xl min-w-0">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#977234]">
+                {t.menu.eyebrow}
+              </p>
+              <h2
+                className="font-display font-semibold text-[#0E241C] leading-[1.12]"
+                style={{
+                  fontSize: 'clamp(1.9rem, 3.6vw, 3.2rem)',
+                  textWrap: 'balance',
+                }}
+              >
+                {t.menu.headline}
+              </h2>
+              <p className="text-sm sm:text-base text-[#595E59] leading-relaxed">
+                {t.menu.subtitleBefore}
+                <span className="font-medium text-[#0E241C]">{RESTAURANT_INFO.name}</span>
+                {t.menu.subtitleMiddle}
+                <span className="font-semibold text-[#0E241C] tabular-nums">
+                  {t.hero.priceRangeValue}
+                </span>
+                .
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsEditorOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase border border-[#0E241C]/25 text-[#0E241C] hover:bg-[#0E241C] hover:text-[#FAF8F3] transition-colors rounded-sm whitespace-normal sm:whitespace-nowrap text-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D]"
-            >
-              <Edit3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{t.menu.customizeBtn}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsEditorOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase border border-[#0E241C]/25 text-[#0E241C] hover:bg-[#0E241C] hover:text-[#FAF8F3] transition-colors rounded-sm whitespace-normal sm:whitespace-nowrap text-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D]"
+              >
+                <Edit3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t.menu.customizeBtn}</span>
+              </button>
 
-            <a
-              href={RESTAURANT_INFO.phoneHref}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase bg-[#0E241C] text-[#FAF8F3] hover:bg-[#153328] transition-colors rounded-sm whitespace-normal sm:whitespace-nowrap text-center shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D]"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#D4B47B] shrink-0" aria-hidden="true" />
-              <span>{t.menu.callBtn}</span>
-            </a>
+              <a
+                href={RESTAURANT_INFO.phoneHref}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase bg-[#0E241C] text-[#FAF8F3] hover:bg-[#153328] transition-colors rounded-sm whitespace-normal sm:whitespace-nowrap text-center shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8914D]"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#D4B47B] shrink-0" aria-hidden="true" />
+                <span>{t.menu.callBtn}</span>
+              </a>
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Transparent Template Notice */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-5 py-4 bg-[#F6F2EA] border border-[#C8B89E]/70 rounded-sm text-sm">
-          <p className="text-[#323632] min-w-0">
-            <strong className="font-semibold text-[#0E241C]">{t.menu.pendingTitle}</strong>{' '}
-            {t.menu.pendingBodyBefore}
-            <span className="font-medium text-[#0E241C]">{t.menu.customizeBtn}</span>
-            {t.menu.pendingBodyMiddle}
-            <code className="text-xs font-mono text-[#977234] break-all">src/data/menu.ts</code>
-            {t.menu.pendingBodyAfter}
-          </p>
-          <span className="text-xs font-medium text-[#977234] whitespace-nowrap shrink-0 tabular-nums">
-            {items.length} {t.menu.editableSlotsLabel}
-          </span>
-        </div>
+        <Reveal delayMs={60} durationMs={720}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-5 py-4 bg-[#F6F2EA] border border-[#C8B89E]/70 rounded-sm text-sm">
+            <p className="text-[#323632] min-w-0">
+              <strong className="font-semibold text-[#0E241C]">{t.menu.pendingTitle}</strong>{' '}
+              {t.menu.pendingBodyBefore}
+              <span className="font-medium text-[#0E241C]">{t.menu.customizeBtn}</span>
+              {t.menu.pendingBodyMiddle}
+              <code className="text-xs font-mono text-[#977234] break-all">src/data/menu.ts</code>
+              {t.menu.pendingBodyAfter}
+            </p>
+            <span className="text-xs font-medium text-[#977234] whitespace-nowrap shrink-0 tabular-nums">
+              {items.length} {t.menu.editableSlotsLabel}
+            </span>
+          </div>
+        </Reveal>
 
         {/* Filter & Search Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
-          <div
-            role="tablist"
-            aria-label={t.menu.eyebrow}
-            className="flex items-center gap-1.5 overflow-x-auto max-w-full min-w-0 pb-1"
-          >
+        <Reveal delayMs={100} durationMs={720}>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
+            <div
+              role="tablist"
+              aria-label={t.menu.eyebrow}
+              className="flex items-center gap-1.5 overflow-x-auto max-w-full min-w-0 pb-1"
+            >
             <button
               type="button"
               role="tab"
@@ -306,21 +328,22 @@ export const MenuSection = memo(function MenuSection() {
             ))}
           </div>
 
-          <div className="relative w-full md:w-72 shrink-0">
-            <Search
-              className="w-4 h-4 text-[#8D7C64] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.menu.searchPlaceholder}
-              aria-label={t.menu.searchAria}
-              className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F6F2EA] border border-[#DFD5C5] rounded-sm text-[#181A18] placeholder:text-[#8D7C64] focus:outline-none focus:border-[#B8914D]"
-            />
+            <div className="relative w-full md:w-72 shrink-0">
+              <Search
+                className="w-4 h-4 text-[#8D7C64] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t.menu.searchPlaceholder}
+                aria-label={t.menu.searchAria}
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F6F2EA] border border-[#DFD5C5] rounded-sm text-[#181A18] placeholder:text-[#8D7C64] focus:outline-none focus:border-[#B8914D]"
+              />
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Menu Cards Grid */}
         {filteredItems.length === 0 ? (
@@ -341,13 +364,14 @@ export const MenuSection = memo(function MenuSection() {
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-6">
-            {filteredItems.map((item) => (
+            {filteredItems.map((item, idx) => (
               <MenuItemCard
                 key={item.id}
                 item={item}
                 categoryLabel={categoryMap.get(item.categoryId)?.label || ''}
                 entryPrefix={t.menu.entryPrefix}
                 menuSlotBadge={t.menu.menuSlotBadge}
+                index={idx}
               />
             ))}
           </div>

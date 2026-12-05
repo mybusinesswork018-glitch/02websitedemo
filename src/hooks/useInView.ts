@@ -7,8 +7,8 @@ interface UseInViewOptions {
 }
 
 export function useInView<T extends HTMLElement = HTMLDivElement>({
-  rootMargin = '0px 0px -48px 0px',
-  threshold = 0.1,
+  rootMargin = '0px 0px -32px 0px',
+  threshold = 0.06,
   once = true,
 }: UseInViewOptions = {}) {
   const ref = useRef<T>(null);

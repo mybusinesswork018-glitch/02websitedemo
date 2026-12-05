@@ -36,9 +36,12 @@ function SectionPlaceholder({ id, dark = false }: { id: string; dark?: boolean }
 
 export default function App() {
   useEffect(() => {
-    const prefetchAll = () => {
+    const prefetchUpper = () => {
       void loadAbout();
       void loadShowcase();
+    };
+
+    const prefetchLower = () => {
       void loadMenu();
       void loadGallery();
       void loadReviews();
@@ -52,13 +55,28 @@ export default function App() {
       cancelIdleCallback?: (id: number) => void;
     };
 
+    let lowerTimer = 0;
     if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(prefetchAll, { timeout: 1800 });
-      return () => win.cancelIdleCallback?.(id);
+      const upperId = win.requestIdleCallback(prefetchUpper, { timeout: 1800 });
+      const lowerId = win.requestIdleCallback(
+        () => {
+          lowerTimer = window.setTimeout(prefetchLower, 900);
+        },
+        { timeout: 3000 }
+      );
+      return () => {
+        win.cancelIdleCallback?.(upperId);
+        win.cancelIdleCallback?.(lowerId);
+        if (lowerTimer) window.clearTimeout(lowerTimer);
+      };
     }
 
-    const timer = window.setTimeout(prefetchAll, 900);
-    return () => window.clearTimeout(timer);
+    const upperTimer = window.setTimeout(prefetchUpper, 1400);
+    lowerTimer = window.setTimeout(prefetchLower, 2800);
+    return () => {
+      window.clearTimeout(upperTimer);
+      window.clearTimeout(lowerTimer);
+    };
   }, []);
 
   return (

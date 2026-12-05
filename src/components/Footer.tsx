@@ -3,6 +3,7 @@ import { ExternalLink, Instagram, Phone } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurant';
 import { useLanguage } from '../i18n/LanguageContext';
 import { BrandLogo } from './BrandLogo';
+import { Reveal } from './Reveal';
 
 export const Footer = memo(function Footer() {
   const { t } = useLanguage();
@@ -10,7 +11,7 @@ export const Footer = memo(function Footer() {
   return (
     <footer className="perf-section bg-[#081712] text-[#FAF8F3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10">
-        <div className="md:col-span-5 min-w-0 space-y-4">
+        <Reveal delayMs={0} durationMs={760} className="md:col-span-5 min-w-0 space-y-4">
           <div className="flex items-center gap-4">
             <BrandLogo
               sizeClass="w-20 h-20 sm:w-24 sm:h-24"
@@ -28,9 +29,9 @@ export const Footer = memo(function Footer() {
           <p className="text-sm text-[#DFD5C5]/80 leading-relaxed max-w-md break-words">
             {RESTAURANT_INFO.address}
           </p>
-        </div>
+        </Reveal>
 
-        <div className="md:col-span-3 min-w-0 space-y-3">
+        <Reveal delayMs={90} durationMs={760} className="md:col-span-3 min-w-0 space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D4B47B]">
             {t.footer.navigationHeading}
           </p>
@@ -61,9 +62,9 @@ export const Footer = memo(function Footer() {
               </a>
             </li>
           </ul>
-        </div>
+        </Reveal>
 
-        <div className="md:col-span-4 min-w-0 space-y-3">
+        <Reveal delayMs={180} durationMs={760} className="md:col-span-4 min-w-0 space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D4B47B]">
             {t.footer.hoursConnectHeading}
           </p>
@@ -108,7 +109,7 @@ export const Footer = memo(function Footer() {
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       <div className="border-t border-[#D4B47B]/15">
