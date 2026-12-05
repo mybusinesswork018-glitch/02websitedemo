@@ -1,0 +1,6 @@
+{
+  "name": "The Grand Murlidhar Gandhinagar – Taste of Gir",
+  "description": "Experience The Taste of Gir at The Grand Murlidhar Gandhinagar. Fine dining, warm hospitality, digital menu, gallery, and table reservation requests in Kudasan, Gandhinagar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
