@@ -1,32 +1,108 @@
-import { MotionConfig } from 'motion/react';
+import { lazy, Suspense, useEffect } from 'react';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { AboutSection } from './components/AboutSection';
-import { FoodShowcase } from './components/FoodShowcase';
-import { MenuSection } from './components/MenuSection';
-import { GallerySection } from './components/GallerySection';
-import { ReviewsSection } from './components/ReviewsSection';
-import { ReservationSection } from './components/ReservationSection';
-import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { SectionDivider } from './components/SectionDivider';
+
+const loadAbout = () => import('./components/AboutSection').then((m) => ({ default: m.AboutSection }));
+const loadShowcase = () => import('./components/FoodShowcase').then((m) => ({ default: m.FoodShowcase }));
+const loadMenu = () => import('./components/MenuSection').then((m) => ({ default: m.MenuSection }));
+const loadGallery = () => import('./components/GallerySection').then((m) => ({ default: m.GallerySection }));
+const loadReviews = () => import('./components/ReviewsSection').then((m) => ({ default: m.ReviewsSection }));
+const loadReserve = () => import('./components/ReservationSection').then((m) => ({ default: m.ReservationSection }));
+const loadContact = () => import('./components/ContactSection').then((m) => ({ default: m.ContactSection }));
+const loadFooter = () => import('./components/Footer').then((m) => ({ default: m.Footer }));
+
+const AboutSection = lazy(loadAbout);
+const FoodShowcase = lazy(loadShowcase);
+const MenuSection = lazy(loadMenu);
+const GallerySection = lazy(loadGallery);
+const ReviewsSection = lazy(loadReviews);
+const ReservationSection = lazy(loadReserve);
+const ContactSection = lazy(loadContact);
+const Footer = lazy(loadFooter);
+
+function SectionPlaceholder({ id, dark = false }: { id: string; dark?: boolean }) {
+  return (
+    <div
+      id={id}
+      aria-hidden="true"
+      className={`min-h-[420px] ${dark ? 'bg-[#0E241C]' : 'bg-[#F6F2EA]'}`}
+    />
+  );
+}
 
 export default function App() {
+  useEffect(() => {
+    const prefetchAll = () => {
+      void loadAbout();
+      void loadShowcase();
+      void loadMenu();
+      void loadGallery();
+      void loadReviews();
+      void loadReserve();
+      void loadContact();
+      void loadFooter();
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(prefetchAll, { timeout: 1800 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+
+    const timer = window.setTimeout(prefetchAll, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F6F2EA] text-[#181A18]">
+    <LanguageProvider>
+      <div className="min-h-screen w-full min-w-0 overflow-x-clip flex flex-col bg-[#F6F2EA] text-[#181A18]">
+        <ScrollProgressBar />
         <Navbar />
-        <main className="flex-1">
+        <main className="flex-1 min-w-0">
           <Hero />
-          <AboutSection />
-          <FoodShowcase />
-          <MenuSection />
-          <GallerySection />
-          <ReviewsSection />
-          <ReservationSection />
-          <ContactSection />
+          <SectionDivider variant="hero-to-about" />
+          <Suspense fallback={<SectionPlaceholder id="about" />}>
+            <AboutSection />
+          </Suspense>
+          <SectionDivider variant="about-to-showcase" />
+          <Suspense fallback={<SectionPlaceholder id="showcase" dark />}>
+            <FoodShowcase />
+          </Suspense>
+          <SectionDivider variant="showcase-to-menu" />
+          <Suspense fallback={<SectionPlaceholder id="menu" />}>
+            <MenuSection />
+          </Suspense>
+          <SectionDivider variant="menu-to-gallery" />
+          <Suspense fallback={<SectionPlaceholder id="gallery" />}>
+            <GallerySection />
+          </Suspense>
+          <SectionDivider variant="gallery-to-reviews" />
+          <Suspense fallback={<SectionPlaceholder id="reviews" dark />}>
+            <ReviewsSection />
+          </Suspense>
+          <SectionDivider variant="reviews-to-reserve" />
+          <Suspense fallback={<SectionPlaceholder id="reserve" />}>
+            <ReservationSection />
+          </Suspense>
+          <SectionDivider variant="reserve-to-contact" />
+          <Suspense fallback={<SectionPlaceholder id="contact" />}>
+            <ContactSection />
+          </Suspense>
         </main>
-        <Footer />
+        <SectionDivider variant="contact-to-footer" />
+        <Suspense fallback={<div className="min-h-[240px] bg-[#081712]" aria-hidden="true" />}>
+          <Footer />
+        </Suspense>
+        <FloatingWhatsAppButton />
       </div>
-    </MotionConfig>
+    </LanguageProvider>
   );
 }

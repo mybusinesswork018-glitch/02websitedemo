@@ -15,13 +15,18 @@ export const RESTAURANT_INFO = {
   hours: 'Every Day: 11:00 AM – 11:30 PM',
   hoursShort: 'Daily · 11:00 AM – 11:30 PM',
   googleMapsUrl: 'https://maps.app.goo.gl/t92C7TME5xTARxRFA',
+  googleBusinessProfileUrl: 'https://share.google/XnOYHiWaNyZlDRigy',
   googleMapsEmbedUrl:
     'https://maps.google.com/maps?q=Siddhraj%20Z%20Square,%20Kudasan,%20Gandhinagar,%20Gujarat%20382419&t=&z=16&ie=UTF8&iwloc=&output=embed',
-  instagramUrl: 'https://www.instagram.com/tgm_gandhinagar/',
+  instagramUrl:
+    'https://www.instagram.com/tgm_gandhinagar?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==',
   instagramHandle: '@tgm_gandhinagar',
 } as const;
 
 export const RESTAURANT_IMAGES = {
+  // Official Brand Crest Logo
+  brandLogo: '/assets/aistudio/image_bcc17b5d.png',
+
   // Wide Landscape Architectural Shots (16:9)
   heroReception: '/assets/aistudio/image_6fb127ed.png',
   heroDiningHall: '/assets/aistudio/image_689bbc0f.png',

@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { memo, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { RESTAURANT_IMAGES, RESTAURANT_INFO } from '../data/restaurant';
 import { ResilientImage } from './ResilientImage';
+import { useInView } from '../hooks/useInView';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ShowcaseCardProps {
   image: string;
@@ -10,44 +11,76 @@ interface ShowcaseCardProps {
   kicker: string;
   title: string;
   description: string;
+  floatDuration: string;
+  floatDelay: string;
+  isPaused: boolean;
 }
 
-function ShowcasePortraitCard({ image, alt, kicker, title, description }: ShowcaseCardProps) {
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-  const prefersReducedMotion = useReducedMotion();
+const ShowcasePortraitCard = memo(function ShowcasePortraitCard({
+  image,
+  alt,
+  kicker,
+  title,
+  description,
+  floatDuration,
+  floatDelay,
+  isPaused,
+}: ShowcaseCardProps) {
+  const articleRef = useRef<HTMLElement>(null);
+  const rafRef = useRef<number>(0);
 
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || !articleRef.current) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rotateX: Number((-y * 5).toFixed(2)),
-      rotateY: Number((x * 5).toFixed(2)),
+    const rx = (-y * 5).toFixed(2);
+    const ry = (x * 5).toFixed(2);
+
+    if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = window.requestAnimationFrame(() => {
+      if (articleRef.current) {
+        articleRef.current.style.transform = `perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }
     });
+  };
+
+  const onLeave = () => {
+    if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    if (articleRef.current) {
+      articleRef.current.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+    }
   };
 
   return (
     <div
-      className="perspective-1200"
+      style={
+        {
+          '--float-duration': floatDuration,
+          '--float-delay': floatDelay,
+        } as React.CSSProperties
+      }
+      className={`perspective-1200 animate-float-image ${isPaused ? 'is-paused' : ''}`}
       onPointerMove={onMove}
-      onPointerLeave={() => setTilt({ rotateX: 0, rotateY: 0 })}
+      onPointerLeave={onLeave}
     >
-      <motion.article
-        animate={prefersReducedMotion ? undefined : tilt}
-        transition={{ type: 'spring', stiffness: 180, damping: 22 }}
-        className="preserve-3d group bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden flex flex-col h-full"
+      <article
+        ref={articleRef}
+        className="preserve-3d group bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden flex flex-col h-full transition-transform duration-200 ease-out"
       >
         <div className="relative aspect-[3/4] overflow-hidden bg-[#081712]">
           <ResilientImage
             src={image}
             alt={alt}
-            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 24vw"
+            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
             fallbackTitle={title}
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#081712]/85 via-transparent to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-[#081712]/85 via-transparent to-transparent pointer-events-none"
           />
           <span className="absolute bottom-3 left-4 text-[11px] tracking-[0.15em] uppercase text-[#E5CFA2]">
             {kicker}
@@ -64,107 +97,115 @@ function ShowcasePortraitCard({ image, alt, kicker, title, description }: Showca
             </p>
           </div>
         </div>
-      </motion.article>
+      </article>
     </div>
   );
-}
+});
 
-const PORTRAIT_SHOWCASES: ShowcaseCardProps[] = [
+const SHOWCASE_MEDIA = [
   {
     image: RESTAURANT_IMAGES.feastSpread,
     alt: 'Grand table spread of curries, rice, flatbreads, raita, and buttermilk at The Grand Murlidhar',
-    kicker: 'Family Spread',
-    title: 'Shared Table Feast',
-    description:
-      'Rich gravies, freshly roasted flatbreads, fragrant rice, and chilled accompaniments served together.',
+    floatDuration: '3.8s',
+    floatDelay: '0s',
   },
   {
     image: RESTAURANT_IMAGES.traditionalThaliSpread,
     alt: 'Traditional flatbreads, rotla, papad baskets, sabzi, and spiced buttermilk on marble',
-    kicker: 'Regional Warmth',
-    title: 'Traditional Breads & Chaas',
-    description:
-      'Hand-rolled rotla, spiced flatbreads, crisp papad, and cooling buttermilk prepared for comforting meals.',
+    floatDuration: '4.3s',
+    floatDelay: '-1.1s',
   },
   {
     image: RESTAURANT_IMAGES.tandooriKebabDual,
     alt: 'Dual platters of roasted paneer tikka and green kebabs served with mint chutney',
-    kicker: 'Charred Starters',
-    title: 'Tandoori & Kebab Platters',
-    description:
-      'Char-grilled skewers and spiced green patties plated over crisp slaw with vibrant house chutney.',
+    floatDuration: '4.6s',
+    floatDelay: '-2.2s',
   },
   {
     image: RESTAURANT_IMAGES.indoChineseSpread,
     alt: 'Wok-tossed noodles, crispy starters with grated cheese, and savory soup',
-    kicker: 'Evening Favorites',
-    title: 'Wok Noodles & Crisp Plates',
-    description:
-      'Aromatic tossed noodles, crispy golden bites, and tangy stir-fried plates for lively group dining.',
+    floatDuration: '4.9s',
+    floatDelay: '-3.1s',
   },
 ];
 
-export function FoodShowcase() {
-  const prefersReducedMotion = useReducedMotion();
+export const FoodShowcase = memo(function FoodShowcase() {
+  const { t } = useLanguage();
+  const { ref: headerRef, isInView: headerVisible } = useInView<HTMLDivElement>();
+  const { ref: sectionRef, isInView: sectionActive } = useInView<HTMLElement>({
+    rootMargin: '120px 0px 120px 0px',
+    threshold: 0,
+    once: false,
+  });
 
   return (
     <section
       id="showcase"
-      className="py-20 sm:py-28 bg-[#0E241C] text-[#FAF8F3] border-y border-[#D4B47B]/20"
+      ref={sectionRef}
+      className="perf-section py-16 sm:py-24 lg:py-28 bg-[#0E241C] text-[#FAF8F3]"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#D4B47B]/20 pb-8"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+        <div
+          ref={headerRef}
+          className={`flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#D4B47B]/20 pb-8 reveal-up ${
+            headerVisible ? 'is-visible' : ''
+          }`}
         >
-          <div className="space-y-3 max-w-2xl">
+          <div className="space-y-3 max-w-2xl min-w-0">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#D4B47B]">
-              Culinary Presentation
+              {t.showcase.eyebrow}
             </p>
             <h2
-              className="font-display font-semibold text-[#FAF8F3] leading-[1.1]"
+              className="font-display font-semibold text-[#FAF8F3] leading-[1.12]"
               style={{
-                fontSize: 'clamp(2rem, 3.6vw, 3rem)',
+                fontSize: 'clamp(1.9rem, 3.6vw, 3rem)',
                 textWrap: 'balance',
               }}
             >
-              Crafted for Shared Tables &amp; Rich Aromas
+              {t.showcase.headline}
             </h2>
           </div>
 
-          <div className="space-y-2 lg:text-right max-w-md">
-            <p className="text-xs text-[#DFD5C5]/80 leading-relaxed">
-              Visual presentation from our dining room tables. Official dish titles and pricing
-              remain separately maintained in the digital menu.
-            </p>
+          <div className="space-y-2 lg:text-right max-w-md min-w-0">
+            <p className="text-xs text-[#DFD5C5]/80 leading-relaxed">{t.showcase.note}</p>
             <a
               href={RESTAURANT_INFO.phoneHref}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E5CFA2] hover:text-[#FAF8F3] transition-colors tabular-nums"
             >
-              <span>Inquire at {RESTAURANT_INFO.phoneDisplay}</span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {t.showcase.inquireAt} {RESTAURANT_INFO.phoneDisplay}
+              </span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
-        </motion.div>
+        </div>
 
-        {/* 4-Column Portrait Showcase Matching Real Vertical Food Photography */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {PORTRAIT_SHOWCASES.map((item) => (
-            <ShowcasePortraitCard key={item.title} {...item} />
-          ))}
+        {/* 4-Column Portrait Showcase */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          {SHOWCASE_MEDIA.map((media, idx) => {
+            const copy = t.showcase.cards[idx];
+            return (
+              <ShowcasePortraitCard
+                key={media.image}
+                {...media}
+                kicker={copy.kicker}
+                title={copy.title}
+                description={copy.description}
+                isPaused={!sectionActive}
+              />
+            );
+          })}
         </div>
 
         {/* Wide Overhead Panorama Feature Strip */}
-        <div className="grid lg:grid-cols-12 gap-6 items-center bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden">
-          <div className="lg:col-span-7 relative aspect-[16/7] overflow-hidden bg-[#081712]">
+        <div className="grid lg:grid-cols-12 gap-0 lg:gap-6 items-center bg-[#153328] border border-[#D4B47B]/25 rounded-sm overflow-hidden">
+          <div className="lg:col-span-7 min-w-0 relative aspect-[16/9] sm:aspect-[16/7] overflow-hidden bg-[#081712]">
             <ResilientImage
               src={RESTAURANT_IMAGES.overheadCurrySpread}
               alt="Overhead spread of spiced Indian curries, rice bowls, and stuffed wraps"
+              sizes="(max-width: 1024px) 95vw, 55vw"
               className="w-full h-full object-cover object-left scale-[1.08]"
-              fallbackTitle="Curries & Accompaniments"
+              fallbackTitle={t.showcase.bannerTitle}
             />
             <div
               aria-hidden="true"
@@ -172,20 +213,19 @@ export function FoodShowcase() {
             />
           </div>
 
-          <div className="lg:col-span-5 p-6 sm:p-8 space-y-3">
-            <span className="text-xs uppercase tracking-[0.18em] text-[#D4B47B] block">
-              Every Day · 11:00 AM – 11:30 PM
+          <div className="lg:col-span-5 min-w-0 p-5 sm:p-8 space-y-3">
+            <span className="text-xs uppercase tracking-[0.18em] text-[#D4B47B] block tabular-nums">
+              {t.showcase.bannerHours}
             </span>
             <h3 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF8F3]">
-              Generous Portions, Memorable Gatherings
+              {t.showcase.bannerTitle}
             </h3>
             <p className="text-sm text-[#ECE4D6]/85 leading-relaxed">
-              From midday family lunches to late-evening celebrations in Kudasan, every table at{' '}
-              {RESTAURANT_INFO.shortName} is set for warmth, comfort, and shared enjoyment.
+              {t.showcase.bannerDescription}
             </p>
           </div>
         </div>
       </div>
     </section>
   );
-}
+});

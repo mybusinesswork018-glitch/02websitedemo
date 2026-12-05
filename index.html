@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>The Grand Murlidhar Gandhinagar – Taste of Gir</title>
     <meta
       name="description"
@@ -15,14 +15,37 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0E241C" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/image_bcc17b5d.png" />
+
+    <!-- Preload critical Hero LCP image (AVIF responsive) -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/assets/optimized/image_6fb127ed-1280w.avif"
+      imagesrcset="/assets/optimized/image_6fb127ed-640w.avif 640w, /assets/optimized/image_6fb127ed-1280w.avif 1280w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+
+    <!-- Preconnect & non-blocking font loading (Latin + Gujarati + Devanagari) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Noto+Serif+Gujarati:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Noto+Serif+Gujarati:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
   </head>
-  <body class="bg-[#F6F2EA] text-[#181A18] antialiased selection:bg-[#0E241C] selection:text-[#F6F2EA] overflow-x-hidden">
+  <body class="bg-[#F6F2EA] text-[#181A18] antialiased selection:bg-[#0E241C] selection:text-[#F6F2EA]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

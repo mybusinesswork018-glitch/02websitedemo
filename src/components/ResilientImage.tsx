@@ -1,19 +1,61 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Utensils } from 'lucide-react';
+
+interface OptimizedImageMeta {
+  width: number;
+  height: number;
+  widths: [number, number];
+}
+
+const OPTIMIZED_MANIFEST: Record<string, OptimizedImageMeta> = {
+  '/assets/aistudio/image_111366ba.png': { width: 574, height: 1020, widths: [420, 574] },
+  '/assets/aistudio/image_25bb0876.png': { width: 768, height: 1020, widths: [420, 768] },
+  '/assets/aistudio/image_592811b1.png': { width: 768, height: 1020, widths: [420, 768] },
+  '/assets/aistudio/image_689bbc0f.png': { width: 1360, height: 766, widths: [640, 1280] },
+  '/assets/aistudio/image_6fb127ed.png': { width: 1360, height: 766, widths: [640, 1280] },
+  '/assets/aistudio/image_8b1086cf.png': { width: 574, height: 1020, widths: [420, 574] },
+  '/assets/aistudio/image_a261812b.png': { width: 574, height: 1020, widths: [420, 574] },
+  '/assets/aistudio/image_aef2433e.png': { width: 574, height: 1020, widths: [420, 574] },
+  '/assets/aistudio/image_b68ab6c2.png': { width: 574, height: 1020, widths: [420, 574] },
+  '/assets/aistudio/image_c70c921c.png': { width: 574, height: 1020, widths: [420, 574] },
+  '/assets/aistudio/image_f02d8643.png': { width: 768, height: 1020, widths: [420, 768] },
+  '/assets/aistudio/image_f54c56d9.png': { width: 574, height: 1020, widths: [420, 574] },
+  '/assets/aistudio/image_f7132eb5.png': { width: 720, height: 250, widths: [480, 720] },
+};
+
+function getOptimizedSources(src: string) {
+  const meta = OPTIMIZED_MANIFEST[src];
+  if (!meta) return null;
+  const filename = src.split('/').pop()?.replace(/\.png$/i, '');
+  if (!filename) return null;
+  const [smallW, largeW] = meta.widths;
+  return {
+    width: meta.width,
+    height: meta.height,
+    avifSrcSet: `/assets/optimized/${filename}-${smallW}w.avif ${smallW}w, /assets/optimized/${filename}-${largeW}w.avif ${largeW}w`,
+    webpSrcSet: `/assets/optimized/${filename}-${smallW}w.webp ${smallW}w, /assets/optimized/${filename}-${largeW}w.webp ${largeW}w`,
+  };
+}
 
 interface ResilientImageProps {
   src: string;
   alt: string;
   className?: string;
   loading?: 'eager' | 'lazy';
+  decoding?: 'sync' | 'async' | 'auto';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  sizes?: string;
   fallbackTitle?: string;
 }
 
-export function ResilientImage({
+export const ResilientImage = memo(function ResilientImage({
   src,
   alt,
   className = '',
   loading = 'lazy',
+  decoding = 'async',
+  fetchPriority = 'auto',
+  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
   fallbackTitle,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
@@ -36,15 +78,39 @@ export function ResilientImage({
     );
   }
 
+  const optimized = getOptimizedSources(src);
+
+  if (optimized) {
+    return (
+      <picture className="block w-full h-full">
+        <source type="image/avif" srcSet={optimized.avifSrcSet} sizes={sizes} />
+        <source type="image/webp" srcSet={optimized.webpSrcSet} sizes={sizes} />
+        <img
+          src={src}
+          alt={alt}
+          width={optimized.width}
+          height={optimized.height}
+          loading={loading}
+          decoding={decoding}
+          fetchPriority={fetchPriority}
+          referrerPolicy="no-referrer"
+          onError={() => setHasError(true)}
+          className={className}
+        />
+      </picture>
+    );
+  }
+
   return (
     <img
       src={src}
       alt={alt}
       loading={loading}
-      decoding="async"
+      decoding={decoding}
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}
     />
   );
-}
+});
